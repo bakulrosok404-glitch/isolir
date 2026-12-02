@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Layanan dijeda</title>
+<style>
+:root{
+  --bg:#e9eff2; --card:#ffffff; --ink:#12323f; --muted:#516974; --line:#cfdbe1;
+  --accent:#d98a00; --accent-soft:#fdf1d6; --btn:#12323f; --btn-ink:#ffffff; --ok:#1f7a5a;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0e1a20; --card:#15262e; --ink:#e6f0f4; --muted:#93a9b3; --line:#27414d;
+    --accent:#f0a823; --accent-soft:#2c2412; --btn:#e6f0f4; --btn-ink:#0e1a20; --ok:#4cc79b; }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  min-height:100vh;display:flex;justify-content:center;padding:24px 16px}
+main{width:100%;max-width:520px}
+.brand{font-weight:600;color:var(--muted);margin:8px 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 24px}
+.status{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.dot{width:52px;height:52px;border-radius:50%;background:var(--accent-soft);border:2px solid var(--accent);
+  display:grid;place-items:center;flex:none;animation:pulse 2.4s ease-in-out infinite}
+.dot i{display:block;width:6px;height:20px;background:var(--accent);border-radius:2px;margin:0 3px}
+.dot span{display:flex}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 8px var(--accent-soft)}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+h1{font-size:1.5rem;line-height:1.25;margin:0}
+p{margin:0 0 16px;max-width:60ch}
+.notice{background:var(--accent-soft);border-left:4px solid var(--accent);padding:10px 14px;border-radius:6px;margin-bottom:16px;display:none}
+h2{font-size:1rem;margin:24px 0 8px}
+ul{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+li b{font-weight:600}
+li span{color:var(--muted);text-align:right;overflow-wrap:anywhere}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{display:inline-block;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:600;
+  border:2px solid var(--btn);color:var(--btn)}
+.btn.primary{background:var(--btn);color:var(--btn-ink)}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.qris{margin:20px 0 0;text-align:center;display:none}
+.qris img{width:220px;max-width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px}
+.qris figcaption{color:var(--muted);font-size:.9rem;margin-top:6px}
+.hint{color:var(--muted);font-size:.9rem;margin:20px 0 0}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand" id="isp">Layanan internet</div>
+  <section class="card">
+    <div class="status">
+      <div class="dot" aria-hidden="true"><span><i></i><i></i></span></div>
+      <h1 id="judul">Internet Anda dijeda sementara</h1>
+    </div>
+    <div class="notice" id="pengumuman" role="status"></div>
+    <p id="pesan">Layanan internet Anda dinonaktifkan karena tagihan belum kami terima. Hubungi admin untuk mengaktifkan kembali.</p>
+
+    <figure class="qris" id="qris"><img id="qris-img" alt="Kode QRIS pembayaran"><figcaption>Scan dengan aplikasi bank atau e-wallet</figcaption></figure>
+
+    <h2 id="h-bayar" hidden>Transfer manual</h2>
+    <ul id="pembayaran" hidden></ul>
+
+    <div class="actions">
+      <a class="btn primary" id="btn-bayar" href="#" hidden>Bayar sekarang</a>
+      <a class="btn" id="btn-wa" href="#" hidden>Konfirmasi lewat WhatsApp</a>
+      <a class="btn" id="btn-tel" href="#" hidden>Telepon admin</a>
+    </div>
+    <p class="hint" id="jam" hidden></p>
+  </section>
+</main>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  function render(d){
+    if(d.nama_isp) $("isp").textContent = d.nama_isp;
+    if(d.judul) $("judul").textContent = d.judul;
+    if(d.pesan) $("pesan").textContent = d.pesan;
+    if(d.pengumuman){ $("pengumuman").textContent = d.pengumuman; $("pengumuman").style.display = "block"; }
+    if(d.pembayaran && d.pembayaran.length){
+      var ul = $("pembayaran"); ul.textContent = "";
+      d.pembayaran.forEach(function(p){
+        var li = document.createElement("li"), b = document.createElement("b"), s = document.createElement("span");
+        b.textContent = p.nama; s.textContent = p.detail; li.appendChild(b); li.appendChild(s); ul.appendChild(li);
+      });
+      ul.hidden = false; $("h-bayar").hidden = false;
+    }
+    // QRIS: isi dengan nama file gambar di repo yang sama, contoh "qris.png"
+    if(d.qris && /^[\w.\-\/]+\.(png|jpe?g|webp)$/i.test(d.qris) && d.qris.indexOf("..") < 0){
+      $("qris-img").src = d.qris; $("qris").style.display = "block";
+    }
+    if(d.link_bayar && /^https:\/\//.test(d.link_bayar)){ $("btn-bayar").href = d.link_bayar; $("btn-bayar").hidden = false; }
+    if(d.whatsapp){
+      var pesan = encodeURIComponent("Halo admin, saya sudah membayar tagihan internet. Mohon diaktifkan kembali.");
+      $("btn-wa").href = "https://wa.me/" + String(d.whatsapp).replace(/\D/g,"") + "?text=" + pesan; $("btn-wa").hidden = false;
+    }
+    if(d.telepon){ $("btn-tel").href = "tel:" + String(d.telepon).replace(/[^\d+]/g,""); $("btn-tel").hidden = false; }
+    // Tombol utama: Bayar sekarang; jika tidak ada link bayar, WhatsApp jadi tombol utama
+    if($("btn-bayar").hidden && !$("btn-wa").hidden) $("btn-wa").className = "btn primary";
+    if(d.jam_layanan){ $("jam").textContent = "Jam layanan: " + d.jam_layanan; $("jam").hidden = false; }
+  }
+  // info.json diambil dari domain yang sama agar pelanggan isolir tidak perlu membuka domain lain
+  fetch("info.json?t=" + Date.now(), {cache:"no-store"})
+    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(render)
+    .catch(function(){ /* tetap tampil dengan teks bawaan */ });
+})();
+</script>
+</body>
+</html>
