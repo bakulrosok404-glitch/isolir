@@ -1,0 +1,12 @@
+{
+  "nama_isp": "NamaISP Anda",
+  "judul": "Internet Anda dijeda sementara",
+  "pesan": "Layanan internet Anda dinonaktifkan karena tagihan bulan ini belum kami terima. Setelah pembayaran terkonfirmasi, koneksi aktif kembali otomatis dalam beberapa menit.",
+  "pengumuman": "",
+  "link_bayar": "https://contoh-payment-gateway.com/bayar/NAMAISP",
+  "qris": "",
+  "whatsapp": "6281234567890",
+  "telepon": "",
+  "jam_layanan": "Setiap hari, 08.00 - 21.00",
+  "pembayaran": []
+}
